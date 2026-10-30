@@ -78,11 +78,3 @@ function AppShell() {
   );
 }
 
-export function PageTitle({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-semibold md:text-3xl">{title}</h1>
-      {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
-    </div>
-  );
-}
