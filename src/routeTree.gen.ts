@@ -19,6 +19,9 @@ import { Route as SecurityRouteImport } from './routes/security'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppDepositRouteImport } from './routes/_authenticated/app.deposit'
+import { Route as AuthenticatedAppInvestRouteImport } from './routes/_authenticated/app.invest'
+import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
+import { Route as AuthenticatedAppSupportRouteImport } from './routes/_authenticated/app.support'
 import { Route as AuthenticatedAppWithdrawRouteImport } from './routes/_authenticated/app.withdraw'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +73,22 @@ const AuthenticatedAppDepositRoute = AuthenticatedAppDepositRouteImport.update({
   path: '/deposit',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppInvestRoute = AuthenticatedAppInvestRouteImport.update({
+  id: '/invest',
+  path: '/invest',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppSettingsRoute =
+  AuthenticatedAppSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppSupportRoute = AuthenticatedAppSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppWithdrawRoute =
   AuthenticatedAppWithdrawRouteImport.update({
     id: '/withdraw',
@@ -86,6 +105,9 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/app/deposit': typeof AuthenticatedAppDepositRoute
+  '/app/invest': typeof AuthenticatedAppInvestRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/support': typeof AuthenticatedAppSupportRoute
   '/app/withdraw': typeof AuthenticatedAppWithdrawRoute
   '/app/': typeof AuthenticatedAppIndexRoute
 }
@@ -97,6 +119,9 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/security': typeof SecurityRoute
   '/app/deposit': typeof AuthenticatedAppDepositRoute
+  '/app/invest': typeof AuthenticatedAppInvestRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/support': typeof AuthenticatedAppSupportRoute
   '/app/withdraw': typeof AuthenticatedAppWithdrawRoute
   '/app': typeof AuthenticatedAppIndexRoute
 }
@@ -111,6 +136,9 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/app/deposit': typeof AuthenticatedAppDepositRoute
+  '/_authenticated/app/invest': typeof AuthenticatedAppInvestRoute
+  '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/_authenticated/app/support': typeof AuthenticatedAppSupportRoute
   '/_authenticated/app/withdraw': typeof AuthenticatedAppWithdrawRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
@@ -125,6 +153,9 @@ export interface FileRouteTypes {
     | '/security'
     | '/app'
     | '/app/deposit'
+    | '/app/invest'
+    | '/app/settings'
+    | '/app/support'
     | '/app/withdraw'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
@@ -136,6 +167,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/security'
     | '/app/deposit'
+    | '/app/invest'
+    | '/app/settings'
+    | '/app/support'
     | '/app/withdraw'
     | '/app'
   id:
@@ -149,6 +183,9 @@ export interface FileRouteTypes {
     | '/security'
     | '/_authenticated/app'
     | '/_authenticated/app/deposit'
+    | '/_authenticated/app/invest'
+    | '/_authenticated/app/settings'
+    | '/_authenticated/app/support'
     | '/_authenticated/app/withdraw'
     | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
@@ -235,6 +272,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppDepositRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/invest': {
+      id: '/_authenticated/app/invest'
+      path: '/invest'
+      fullPath: '/app/invest'
+      preLoaderRoute: typeof AuthenticatedAppInvestRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/settings': {
+      id: '/_authenticated/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/support': {
+      id: '/_authenticated/app/support'
+      path: '/support'
+      fullPath: '/app/support'
+      preLoaderRoute: typeof AuthenticatedAppSupportRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/withdraw': {
       id: '/_authenticated/app/withdraw'
       path: '/withdraw'
@@ -247,12 +305,18 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAppRouteChildren {
   AuthenticatedAppDepositRoute: typeof AuthenticatedAppDepositRoute
+  AuthenticatedAppInvestRoute: typeof AuthenticatedAppInvestRoute
+  AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
+  AuthenticatedAppSupportRoute: typeof AuthenticatedAppSupportRoute
   AuthenticatedAppWithdrawRoute: typeof AuthenticatedAppWithdrawRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
 }
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppDepositRoute: AuthenticatedAppDepositRoute,
+  AuthenticatedAppInvestRoute: AuthenticatedAppInvestRoute,
+  AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
+  AuthenticatedAppSupportRoute: AuthenticatedAppSupportRoute,
   AuthenticatedAppWithdrawRoute: AuthenticatedAppWithdrawRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
 }
