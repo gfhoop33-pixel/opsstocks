@@ -24,9 +24,9 @@ function Support() {
   });
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (subject.trim().length < 3 || message.trim().length < 5) return toast.error("Add a subject and message");
+    if (subject.trim().length < 3 || message.trim().length < 5) { toast.error("Add a subject and message"); return; }
     const { error } = await supabase.from("support_tickets").insert({ user_id: user.id, subject: subject.trim().slice(0, 150), message: message.trim().slice(0, 4000) });
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Ticket created");
     setSubject(""); setMessage("");
     qc.invalidateQueries({ queryKey: ["my-tickets"] });

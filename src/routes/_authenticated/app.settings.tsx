@@ -44,12 +44,12 @@ function Settings() {
 
   async function save(submitKyc: boolean) {
     const v = schema.safeParse(form);
-    if (!v.success) return toast.error(v.error.issues[0].path[0] + ": " + v.error.issues[0].message);
+    if (!v.success) { toast.error(String(v.error.issues[0]?.path[0]) + ": " + v.error.issues[0]?.message); return; }
     const { error } = await supabase.from("profiles").update({ ...v.data, phone: v.data.phone || null }).eq("id", user.id);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     if (submitKyc) {
       const r = await supabase.rpc("submit_kyc");
-      if (r.error) return toast.error(errMsg(r.error));
+      if (r.error) { toast.error(errMsg(r.error)); return; }
       toast.success("Verification submitted for review");
     } else toast.success("Profile saved");
     qc.invalidateQueries({ queryKey: ["profile"] });
@@ -59,9 +59,9 @@ function Settings() {
   const [pw, setPw] = useState("");
   async function changePw(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 10) return toast.error("Use at least 10 characters");
+    if (pw.length < 10) { toast.error("Use at least 10 characters"); return; }
     const { error } = await supabase.auth.updateUser({ password: pw, current_password: cur } as { password: string });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Password changed");
     setCur(""); setPw("");
   }

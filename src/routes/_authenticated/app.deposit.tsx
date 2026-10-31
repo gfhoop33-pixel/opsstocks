@@ -36,13 +36,13 @@ function Deposit() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const amt = Number(amount);
-    if (!selected) return toast.error("Choose an asset and network");
-    if (!(amt > 0)) return toast.error("Enter the amount you sent");
-    if (!/^(0x)?[A-Za-z0-9]{32,128}$/.test(hash.trim())) return toast.error("Enter a valid transaction hash");
+    if (!selected) { toast.error("Choose an asset and network"); return; }
+    if (!(amt > 0)) { toast.error("Enter the amount you sent"); return; }
+    if (!/^(0x)?[A-Za-z0-9]{32,128}$/.test(hash.trim())) { toast.error("Enter a valid transaction hash"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("submit_deposit", { _address_id: selected.id, _amount: amt, _tx_hash: hash.trim() });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Submitted for verification");
     setAmount(""); setHash("");
     qc.invalidateQueries({ queryKey: ["my-deposits"] });

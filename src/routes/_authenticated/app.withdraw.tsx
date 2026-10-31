@@ -34,15 +34,15 @@ function Withdraw() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const amt = Number(amount);
-    if (!asset) return toast.error("Choose an asset");
-    if (!network.trim()) return toast.error("Enter the network");
-    if (!/^[A-Za-z0-9:_-]{20,128}$/.test(dest.trim())) return toast.error("Enter a valid destination address");
-    if (!(amt > 0)) return toast.error("Enter an amount");
-    if (bal && amt > Number(bal.available)) return toast.error("Amount exceeds available balance");
+    if (!asset) { toast.error("Choose an asset"); return; }
+    if (!network.trim()) { toast.error("Enter the network"); return; }
+    if (!/^[A-Za-z0-9:_-]{20,128}$/.test(dest.trim())) { toast.error("Enter a valid destination address"); return; }
+    if (!(amt > 0)) { toast.error("Enter an amount"); return; }
+    if (bal && amt > Number(bal.available)) { toast.error("Amount exceeds available balance"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("request_withdrawal", { _asset: asset, _network: network.trim(), _destination: dest.trim(), _amount: amt, _idem: idem });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Withdrawal requested — funds reserved");
     setIdem(crypto.randomUUID()); setAmount(""); setDest("");
     qc.invalidateQueries({ queryKey: ["my-withdrawals"] });
@@ -51,7 +51,7 @@ function Withdraw() {
 
   async function cancel(id: string) {
     const { error } = await supabase.rpc("cancel_withdrawal", { _id: id });
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Withdrawal cancelled");
     qc.invalidateQueries({ queryKey: ["my-withdrawals"] });
     qc.invalidateQueries({ queryKey: ["balances"] });
