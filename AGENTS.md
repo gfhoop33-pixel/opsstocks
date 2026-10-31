@@ -8,3 +8,11 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+# Architecture rules
+- All money movement goes through SECURITY DEFINER Postgres functions (submit_deposit, review_deposit, request_withdrawal, review_withdrawal, cancel_withdrawal) — why: atomic, row-locked, audited, and the browser never writes ledger/deposit/withdrawal rows directly.
+- Balances are never stored; they are derived from immutable, balanced `ledger_entries` via the `account_balances` view — why: double-entry integrity.
+- Every ledger posting uses `post_transfer` with a unique idempotency key — why: prevents duplicate credits.
+- Roles live only in `user_roles`, checked via has_role/is_staff/is_finance — why: avoid privilege escalation.
+- Public site = top-level routes; customer area = `/_authenticated/app/*`; admin = `/_authenticated/admin` (server-enforced by RLS + function checks).
+- Investment execution is never simulated; a request is "completed" only with a real provider reference.

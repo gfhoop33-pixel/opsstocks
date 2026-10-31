@@ -16,6 +16,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as MarketsRouteImport } from './routes/markets'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SecurityRouteImport } from './routes/security'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppDepositRouteImport } from './routes/_authenticated/app.deposit'
@@ -57,6 +58,11 @@ const SecurityRoute = SecurityRouteImport.update({
   id: '/security',
   path: '/security',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   id: '/app',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/markets': typeof MarketsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/security': typeof SecurityRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/app/deposit': typeof AuthenticatedAppDepositRoute
   '/app/invest': typeof AuthenticatedAppInvestRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/markets': typeof MarketsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/security': typeof SecurityRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/app/deposit': typeof AuthenticatedAppDepositRoute
   '/app/invest': typeof AuthenticatedAppInvestRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/markets': typeof MarketsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/security': typeof SecurityRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/app/deposit': typeof AuthenticatedAppDepositRoute
   '/_authenticated/app/invest': typeof AuthenticatedAppInvestRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/markets'
     | '/reset-password'
     | '/security'
+    | '/admin'
     | '/app'
     | '/app/deposit'
     | '/app/invest'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/markets'
     | '/reset-password'
     | '/security'
+    | '/admin'
     | '/app/deposit'
     | '/app/invest'
     | '/app/settings'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/markets'
     | '/reset-password'
     | '/security'
+    | '/_authenticated/admin'
     | '/_authenticated/app'
     | '/_authenticated/app/deposit'
     | '/_authenticated/app/invest'
@@ -250,6 +262,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/security'
       preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/app': {
       id: '/_authenticated/app'
@@ -325,10 +344,12 @@ const AuthenticatedAppRouteWithChildren =
   AuthenticatedAppRoute._addFileChildren(AuthenticatedAppRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
 }
 
