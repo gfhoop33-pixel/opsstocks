@@ -54,11 +54,11 @@ function Invest() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const amt = Number(amount);
-    if (!(amt >= 10)) return toast.error("Minimum request is $10");
+    if (!(amt >= 10)) { toast.error("Minimum request is $10"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("submit_investment_request", { _asset: code, _side: side, _amount: amt, _note: "" });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Request submitted for routing");
     setAmount("");
     qc.invalidateQueries({ queryKey: ["my-inv"] });

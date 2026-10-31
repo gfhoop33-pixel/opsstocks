@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s.mode === "signup" ? { mode: "signup" } : {}),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
     meta: [
       { title: "Sign in — Ops Stock" },
@@ -61,7 +61,7 @@ function AuthPage() {
         return;
       }
       const v = schema.safeParse({ email, password, fullName: fullName || undefined });
-      if (!v.success) throw new Error(v.error.issues[0].message);
+      if (!v.success) throw new Error(v.error.issues[0]?.message);
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email: v.data.email,
