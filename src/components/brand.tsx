@@ -18,13 +18,13 @@ export function Logo({ onNavy = false }: { onNavy?: boolean }) {
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     pending: "bg-warning/15 text-warning",
-    approved: "bg-accent/15 text-accent",
-    completed: "bg-accent/15 text-accent",
+    approved: "bg-accent/15 text-accent-ink",
+    completed: "bg-accent/15 text-accent-ink",
     rejected: "bg-destructive/10 text-destructive",
     cancelled: "bg-muted text-muted-foreground",
     not_submitted: "bg-muted text-muted-foreground",
     open: "bg-warning/15 text-warning",
-    answered: "bg-accent/15 text-accent",
+    answered: "bg-accent/15 text-accent-ink",
     closed: "bg-muted text-muted-foreground",
   };
   return (

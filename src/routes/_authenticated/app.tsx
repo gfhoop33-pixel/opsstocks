@@ -69,7 +69,7 @@ function AppShell() {
         {items.map((i) => (
           <Link key={i.to} to={i.to} activeOptions={{ exact: "exact" in i }}
             className="flex flex-col items-center gap-1 py-2 text-[10px] text-muted-foreground"
-            activeProps={{ className: "text-accent" }}>
+            activeProps={{ className: "text-accent-ink" }}>
             <i.icon className="h-4 w-4" />{i.label.split(" ")[0]}
           </Link>
         ))}

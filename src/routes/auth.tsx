@@ -128,11 +128,11 @@ function AuthPage() {
             {mode === "signin" && (
               <>
                 <button className="block hover:text-foreground" onClick={() => setMode("forgot")}>Forgot password?</button>
-                <button className="block hover:text-foreground" onClick={() => { setMode("signup"); setSent(null); }}>New to Ops Stock? <span className="text-accent">Open an account</span></button>
+                <button className="block hover:text-foreground" onClick={() => { setMode("signup"); setSent(null); }}>New to Ops Stock? <span className="text-accent-ink">Open an account</span></button>
               </>
             )}
             {mode !== "signin" && (
-              <button className="block hover:text-foreground" onClick={() => { setMode("signin"); setSent(null); }}>Already have an account? <span className="text-accent">Sign in</span></button>
+              <button className="block hover:text-foreground" onClick={() => { setMode("signin"); setSent(null); }}>Already have an account? <span className="text-accent-ink">Sign in</span></button>
             )}
           </div>
         </div>

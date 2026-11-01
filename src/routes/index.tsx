@@ -29,7 +29,7 @@ function Index() {
       <SiteHeader />
       <section className="hero-grid">
         <div className="mx-auto max-w-6xl px-5 pb-20 pt-16 md:pb-28 md:pt-24">
-          <p className="eyebrow text-accent">Crypto · Equities · One account</p>
+          <p className="eyebrow text-accent-ink">Crypto · Equities · One account</p>
           <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.08] text-navy-foreground md:text-6xl">
             Invest in stocks and crypto with the controls of a custodian.
           </h1>
@@ -52,7 +52,7 @@ function Index() {
               <h2 className="text-base font-semibold">Live crypto markets</h2>
               <p className="text-xs text-muted-foreground">Indicative prices from public market data</p>
             </div>
-            <Link to="/markets" className="text-sm text-accent hover:underline">All markets</Link>
+            <Link to="/markets" className="text-sm text-accent-ink hover:underline">All markets</Link>
           </div>
           <CryptoMarketTable />
         </div>
@@ -64,7 +64,7 @@ function Index() {
         <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
           {pillars.map((p) => (
             <div key={p.title} className="bg-card p-7">
-              <p.icon className="h-5 w-5 text-accent" />
+              <p.icon className="h-5 w-5 text-accent-ink" />
               <h3 className="mt-5 text-lg font-semibold">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
             </div>

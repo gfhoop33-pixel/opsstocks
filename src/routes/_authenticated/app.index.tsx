@@ -101,7 +101,7 @@ function Overview() {
             </div>
           )}
         </Panel>
-        <Panel title="Notifications" action={notes.data?.some((n) => !n.read_at) ? <button onClick={markRead} className="text-xs text-accent">Mark all read</button> : null}>
+        <Panel title="Notifications" action={notes.data?.some((n) => !n.read_at) ? <button onClick={markRead} className="text-xs text-accent-ink">Mark all read</button> : null}>
           {!notes.data?.length ? <Empty>You're all caught up.</Empty> : (
             <div className="divide-y">
               {notes.data.map((n) => (
