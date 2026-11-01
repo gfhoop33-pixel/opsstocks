@@ -31,12 +31,12 @@ function Admin() {
   const { user } = Route.useRouteContext();
   const { isStaff, isFinance, isSuper, loading, roles } = useRoles(user.id);
   if (loading) return <div className="p-10 text-sm text-muted-foreground">Loading…</div>;
-  if (!isStaff) return <div className="p-10"><p>You don't have access to administration.</p><Link to="/app" className="text-accent">Back to dashboard</Link></div>;
+  if (!isStaff) return <div className="p-10"><p>You don't have access to administration.</p><Link to="/app" className="text-accent-ink">Back to dashboard</Link></div>;
   return (
     <div className="min-h-screen">
       <header className="bg-navy">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-          <div className="flex items-center gap-3"><Logo onNavy /><span className="eyebrow text-accent">Admin</span></div>
+          <div className="flex items-center gap-3"><Logo onNavy /><span className="eyebrow text-accent-ink">Admin</span></div>
           <div className="flex items-center gap-4 text-xs text-navy-muted">
             <span className="hidden sm:inline">{roles.filter((r) => r !== "customer").join(", ")}</span>
             <Link to="/app" className="text-navy-foreground">Customer view</Link>

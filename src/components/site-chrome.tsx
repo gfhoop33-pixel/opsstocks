@@ -73,16 +73,16 @@ export function SiteFooter() {
         <div className="text-sm">
           <p className="eyebrow text-muted-foreground">Platform</p>
           <div className="mt-3 space-y-2">
-            <Link to="/markets" className="block hover:text-accent">Markets</Link>
-            <Link to="/how-it-works" className="block hover:text-accent">How it works</Link>
-            <Link to="/security" className="block hover:text-accent">Security</Link>
+            <Link to="/markets" className="block hover:text-accent-ink">Markets</Link>
+            <Link to="/how-it-works" className="block hover:text-accent-ink">How it works</Link>
+            <Link to="/security" className="block hover:text-accent-ink">Security</Link>
           </div>
         </div>
         <div className="text-sm">
           <p className="eyebrow text-muted-foreground">Account</p>
           <div className="mt-3 space-y-2">
-            <Link to="/auth" className="block hover:text-accent">Log in</Link>
-            <Link to="/auth" search={{ mode: "signup" }} className="block hover:text-accent">Open account</Link>
+            <Link to="/auth" className="block hover:text-accent-ink">Log in</Link>
+            <Link to="/auth" search={{ mode: "signup" }} className="block hover:text-accent-ink">Open account</Link>
           </div>
         </div>
       </div>
