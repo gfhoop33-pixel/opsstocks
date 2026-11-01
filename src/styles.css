@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -57,47 +57,54 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.2 0.04 262);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.04 262);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.04 262);
-  --primary: oklch(0.24 0.06 262);
-  --primary-foreground: oklch(0.98 0.003 250);
-  --secondary: oklch(0.95 0.006 250);
-  --secondary-foreground: oklch(0.24 0.06 262);
-  --muted: oklch(0.955 0.005 250);
-  --muted-foreground: oklch(0.5 0.02 258);
-  --accent: oklch(0.62 0.13 158);
-  --accent-foreground: oklch(0.99 0 0);
+  --radius: 0.875rem;
+  --background: #f8f8f3;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #171a19;
+  --primary-foreground: #f8f8f3;
+  --secondary: #f0f1ea;
+  --secondary-foreground: #171717;
+  --muted: #f0f1ea;
+  --muted-foreground: #777970;
+  --accent: #d7f000;
+  --accent-foreground: #171a19;
+  --accent-ink: oklch(0.48 0.11 118);
   --destructive: oklch(0.56 0.19 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.905 0.008 250);
-  --input: oklch(0.89 0.01 250);
-  --ring: oklch(0.62 0.13 158);
-  --navy: oklch(0.19 0.05 264);
-  --navy-foreground: oklch(0.96 0.005 250);
-  --navy-muted: oklch(0.72 0.02 255);
-  --navy-border: oklch(0.32 0.05 262);
-  --silver: oklch(0.8 0.01 255);
-  --gain: oklch(0.6 0.14 158);
-  --loss: oklch(0.58 0.18 25);
-  --warning: oklch(0.72 0.14 75);
-  --chart-1: oklch(0.62 0.13 158);
-  --chart-2: oklch(0.45 0.08 262);
-  --chart-3: oklch(0.7 0.02 255);
-  --chart-4: oklch(0.72 0.14 75);
-  --chart-5: oklch(0.58 0.18 25);
-  --sidebar: oklch(0.19 0.05 264);
-  --sidebar-foreground: oklch(0.88 0.01 255);
-  --sidebar-primary: oklch(0.62 0.13 158);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.25 0.055 263);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.29 0.05 262);
-  --sidebar-ring: oklch(0.62 0.13 158);
+  --destructive-foreground: #ffffff;
+  --border: #eaeae4;
+  --input: #e2e2da;
+  --ring: #171a19;
+  --navy: #171a19;
+  --navy-foreground: #f8f8f3;
+  --navy-muted: #9a9c93;
+  --navy-border: #2a2e2c;
+  --silver: #c9cac2;
+  --gain: oklch(0.55 0.13 150);
+  --loss: oklch(0.57 0.18 25);
+  --warning: oklch(0.66 0.14 70);
+  --chart-1: #171a19;
+  --chart-2: #d7f000;
+  --chart-3: #9a9c93;
+  --chart-4: #c8d97a;
+  --chart-5: #5d615c;
+  --sidebar: #171a19;
+  --sidebar-foreground: #c9cac2;
+  --sidebar-primary: #d7f000;
+  --sidebar-primary-foreground: #171a19;
+  --sidebar-accent: #23272a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2a2e2c;
+  --sidebar-ring: #d7f000;
+  --shadow-card: 0 1px 2px rgb(23 26 25 / 0.04), 0 8px 24px -12px rgb(23 26 25 / 0.08);
+}
+
+@theme inline {
+  --color-accent-ink: var(--accent-ink);
+  --shadow-card: var(--shadow-card);
 }
 
 @layer base {
@@ -112,25 +119,36 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
+  button, a { transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s; }
 }
 
 @utility num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 @utility hero-grid {
   background-color: var(--navy);
   background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--navy-border) 55%, transparent) 1px, transparent 1px);
-  background-size: 72px 100%;
+    radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in oklab, var(--navy-border) 60%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 88px 100%;
 }
 
 @utility eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+@utility card-surface {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: var(--shadow-card);
 }
