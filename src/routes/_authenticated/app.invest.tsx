@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/brand";
 import { useCryptoMarkets, COINGECKO_IDS } from "@/lib/market";
+import { useStockQuotes } from "@/lib/stocks";
 import { fmtUsd, fmtDate, errMsg } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/app/invest")({ component: Invest });
@@ -39,8 +40,11 @@ function Invest() {
   });
 
   const list = (assets.data ?? []).filter((a) => a.asset_class === cls);
+  const stockQ = useStockQuotes((assets.data ?? []).filter((a) => a.asset_class === "stock").map((a) => a.code));
   const market = markets.data?.find((m) => m.id === COINGECKO_IDS[code]);
-  const chart = (market?.sparkline_in_7d?.price ?? []).map((v, i, arr) => ({
+  const sq = stockQ.data?.find((q) => q.code === code);
+  const series = cls === "stock" ? (sq?.closes ?? []) : (market?.sparkline_in_7d?.price ?? []);
+  const chart = series.map((v, i, arr) => ({
     t: new Date(Date.now() - (arr.length - i) * 3600_000).toLocaleDateString("en-US", { weekday: "short" }),
     v,
   }));
@@ -77,13 +81,14 @@ function Invest() {
           <div className="divide-y">
             {list.map((a) => {
               const m = markets.data?.find((x) => x.id === COINGECKO_IDS[a.code]);
+              const p = a.asset_class === "stock" ? stockQ.data?.find((x) => x.code === a.code)?.price : m?.current_price;
               return (
                 <div key={a.code} className={`flex items-center justify-between px-4 py-3 ${code === a.code ? "bg-secondary" : "hover:bg-secondary/60"}`}>
                   <button className="flex-1 text-left" onClick={() => setCode(a.code)}>
                     <p className="text-sm font-medium">{a.code}</p>
                     <p className="text-xs text-muted-foreground">{a.name}</p>
                   </button>
-                  <span className="num mr-3 text-xs">{m ? fmtUsd(m.current_price) : "—"}</span>
+                  <span className="num mr-3 text-xs">{p ? fmtUsd(p) : "—"}</span>
                   <button aria-label="Watchlist" onClick={() => toggleWatch(a.code)}>
                     <Star className={`h-4 w-4 ${watch.data?.includes(a.code) ? "fill-warning text-warning" : "text-muted-foreground"}`} />
                   </button>
@@ -93,14 +98,12 @@ function Invest() {
           </div>
         </Panel>
         <div className="space-y-4">
-          <Panel title={`${code} · 7 day`}>
+          <Panel title={`${code} · ${cls === "stock" ? "5 day" : "7 day"}${cls === "stock" && sq ? " · " + fmtUsd(sq.price) : market ? " · " + fmtUsd(market.current_price) : ""}`}>
             <div className="h-64 p-4">
-              {cls === "stock" ? (
-                <div className="grid h-full place-items-center text-center text-sm text-muted-foreground">Equity charts will appear once a licensed market data provider is connected.</div>
-              ) : chart.length ? (
+              {chart.length ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chart}>
-                    <XAxis dataKey="t" tick={{ fontSize: 11 }} interval={24} stroke="var(--muted-foreground)" />
+                    <XAxis dataKey="t" tick={{ fontSize: 11 }} interval={cls === "stock" ? 7 : 24} stroke="var(--muted-foreground)" />
                     <YAxis domain={["dataMin", "dataMax"]} tick={{ fontSize: 11 }} width={70} stroke="var(--muted-foreground)" tickFormatter={(v) => fmtUsd(v)} />
                     <Tooltip formatter={(v: number) => fmtUsd(v)} />
                     <Area dataKey="v" stroke="var(--chart-1)" fill="var(--accent)" fillOpacity={0.25} strokeWidth={2} />
