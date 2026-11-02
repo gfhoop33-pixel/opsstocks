@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
-import { CryptoMarketTable } from "@/components/market-table";
+import { CryptoMarketTable, Sparkline } from "@/components/market-table";
+import { useStockQuotes } from "@/lib/stocks";
+import { fmtUsd } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/markets")({
@@ -21,6 +23,7 @@ function Markets() {
     queryKey: ["assets", "stock"],
     queryFn: async () => (await supabase.from("assets").select("*").eq("asset_class", "stock").eq("is_active", true).order("code")).data ?? [],
   });
+  const quotes = useStockQuotes((stocks.data ?? []).map((s) => s.code));
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -32,16 +35,27 @@ function Markets() {
         </div>
         <div className="mt-8 overflow-hidden card-surface">
           <div className="border-b px-5 py-4">
-            <h2 className="font-semibold">Equities</h2>
-            <p className="text-xs text-muted-foreground">Real-time equity quotes appear once a licensed market data provider is connected.</p>
+            <h2 className="font-semibold">Stocks</h2>
+            <p className="text-xs text-muted-foreground">Indicative, delayed quotes from public market data.</p>
           </div>
           <div className="divide-y">
-            {stocks.data?.map((s) => (
-              <div key={s.code} className="flex items-center justify-between px-5 py-4">
-                <div><p className="text-sm font-medium">{s.name}</p><p className="num text-xs text-muted-foreground">{s.code}</p></div>
-                <span className="text-xs text-muted-foreground">Quote pending provider</span>
-              </div>
-            ))}
+            {stocks.data?.map((s) => {
+              const q = quotes.data?.find((x) => x.code === s.code);
+              const up = (q?.changePct ?? 0) >= 0;
+              return (
+                <div key={s.code} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-4 md:grid-cols-[1.4fr_1fr_1fr_120px]">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-[10px] font-semibold">{s.code.slice(0, 4)}</span>
+                    <div><p className="text-sm font-medium">{s.name}</p><p className="num text-xs text-muted-foreground">{s.code}</p></div>
+                  </div>
+                  <div className="text-right md:contents">
+                    <p className="num text-sm md:text-right">{q ? fmtUsd(q.price) : quotes.isLoading ? "…" : "—"}</p>
+                    <p className={`num text-xs md:text-right md:text-sm ${up ? "text-gain" : "text-loss"}`}>{q ? `${up ? "+" : ""}${q.changePct.toFixed(2)}%` : ""}</p>
+                  </div>
+                  <div className="hidden h-9 md:block">{q && q.closes.length > 1 && <Sparkline data={q.closes} up={up} />}</div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
