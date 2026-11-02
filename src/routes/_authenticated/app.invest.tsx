@@ -78,7 +78,7 @@ function Invest() {
             {list.map((a) => {
               const m = markets.data?.find((x) => x.id === COINGECKO_IDS[a.code]);
               return (
-                <div key={a.code} className={`flex items-center justify-between px-4 py-3 ${code === a.code ? "bg-secondary" : ""}`}>
+                <div key={a.code} className={`flex items-center justify-between px-4 py-3 ${code === a.code ? "bg-secondary" : "hover:bg-secondary/60"}`}>
                   <button className="flex-1 text-left" onClick={() => setCode(a.code)}>
                     <p className="text-sm font-medium">{a.code}</p>
                     <p className="text-xs text-muted-foreground">{a.name}</p>
@@ -103,7 +103,7 @@ function Invest() {
                     <XAxis dataKey="t" tick={{ fontSize: 11 }} interval={24} stroke="var(--muted-foreground)" />
                     <YAxis domain={["dataMin", "dataMax"]} tick={{ fontSize: 11 }} width={70} stroke="var(--muted-foreground)" tickFormatter={(v) => fmtUsd(v)} />
                     <Tooltip formatter={(v: number) => fmtUsd(v)} />
-                    <Area dataKey="v" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.1} strokeWidth={2} />
+                    <Area dataKey="v" stroke="var(--chart-1)" fill="var(--accent)" fillOpacity={0.25} strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : <div className="grid h-full place-items-center text-sm text-muted-foreground">Chart unavailable</div>}
@@ -115,7 +115,7 @@ function Invest() {
                 <Button type="button" size="sm" variant={side === "buy" ? "accent" : "outline"} onClick={() => setSide("buy")}>Buy</Button>
                 <Button type="button" size="sm" variant={side === "sell" ? "destructive" : "outline"} onClick={() => setSide("sell")}>Sell</Button>
               </div>
-              <div className="flex-1 space-y-1.5"><Label>Amount (USD)</Label><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="100" /></div>
+              <div className="flex-1 space-y-1.5"><Label>Amount (USD)</Label><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="100" /><div className="flex gap-1.5 pt-1">{[50, 100, 250, 1000].map((p) => <button type="button" key={p} onClick={() => setAmount(String(p))} className={`rounded-full border px-3 py-1 text-xs ${amount === String(p) ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary"}`}>${p}</button>)}</div></div>
               <Button disabled={busy}>Submit {side} {code}</Button>
             </form>
           </Panel>

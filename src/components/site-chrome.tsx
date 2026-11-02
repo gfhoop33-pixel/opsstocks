@@ -15,7 +15,7 @@ export function SiteHeader() {
   const { user } = useUser();
   const [open, setOpen] = useState(false);
   return (
-    <header className="bg-navy">
+    <header className="sticky top-0 z-30 bg-navy/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Logo onNavy />
         <nav className="hidden items-center gap-8 md:flex">

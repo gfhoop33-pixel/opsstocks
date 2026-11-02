@@ -30,7 +30,7 @@ function Index() {
       <section className="hero-grid">
         <div className="mx-auto max-w-6xl px-5 pb-20 pt-16 md:pb-28 md:pt-24">
           <p className="eyebrow text-accent-ink">Crypto · Equities · One account</p>
-          <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.08] text-navy-foreground md:text-6xl">
+          <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] text-navy-foreground md:text-7xl">
             Invest in stocks and crypto with the controls of a custodian.
           </h1>
           <p className="mt-6 max-w-xl text-base text-navy-muted md:text-lg">
@@ -46,7 +46,7 @@ function Index() {
       </section>
 
       <section className="mx-auto -mt-12 max-w-6xl px-5">
-        <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div className="card-surface overflow-hidden">
           <div className="flex items-center justify-between border-b px-5 py-4">
             <div>
               <h2 className="text-base font-semibold">Live crypto markets</h2>
@@ -61,7 +61,7 @@ function Index() {
       <section className="mx-auto max-w-6xl px-5 py-20 md:py-28">
         <p className="eyebrow text-muted-foreground">Built for integrity</p>
         <h2 className="mt-3 max-w-2xl text-3xl font-semibold md:text-4xl">Every unit of value is accounted for.</h2>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
+        <div className="mt-12 grid gap-px overflow-hidden rounded-[22px] border bg-border sm:grid-cols-2">
           {pillars.map((p) => (
             <div key={p.title} className="bg-card p-7">
               <p.icon className="h-5 w-5 text-accent-ink" />
@@ -72,7 +72,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-navy">
+      <section className="mx-auto mb-16 max-w-6xl overflow-hidden rounded-[28px] bg-navy">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-16 md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-semibold text-navy-foreground md:text-3xl">Open your account in minutes.</h2>
