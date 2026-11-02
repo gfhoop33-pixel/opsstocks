@@ -30,7 +30,7 @@ function Page() {
         <h1 className="text-3xl font-semibold md:text-4xl">Security</h1>
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {items.map(([t, b]) => (
-            <div key={t} className="rounded-xl border bg-card p-6">
+            <div key={t} className="card-surface p-6">
               <h2 className="text-base font-semibold">{t}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{b}</p>
             </div>

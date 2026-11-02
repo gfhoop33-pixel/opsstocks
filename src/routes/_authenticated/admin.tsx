@@ -34,16 +34,16 @@ function Admin() {
   if (!isStaff) return <div className="p-10"><p>You don't have access to administration.</p><Link to="/app" className="text-accent-ink">Back to dashboard</Link></div>;
   return (
     <div className="min-h-screen">
-      <header className="bg-navy">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-          <div className="flex items-center gap-3"><Logo onNavy /><span className="eyebrow text-accent-ink">Admin</span></div>
+      <header className="sticky top-0 z-20 bg-navy">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <div className="flex items-center gap-3"><Logo onNavy /><span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">Operations</span></div>
           <div className="flex items-center gap-4 text-xs text-navy-muted">
             <span className="hidden sm:inline">{roles.filter((r) => r !== "customer").join(", ")}</span>
-            <Link to="/app" className="text-navy-foreground">Customer view</Link>
+            <Link to="/app" className="rounded-full border border-navy-border px-3 py-1.5 text-navy-foreground hover:bg-navy-border">Customer view</Link>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 md:px-6"><h1 className="mb-6 text-[28px] font-semibold md:text-[34px]">Financial operations</h1>
         <Tabs defaultValue="overview">
           <div className="overflow-x-auto pb-2">
             <TabsList>
@@ -95,7 +95,7 @@ function Overview() {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         {cards.map(([l, v]) => (
-          <div key={l as string} className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">{l}</p><p className="num mt-2 text-2xl">{v ?? "—"}</p></div>
+          <div key={l as string} className="card-surface p-5 transition-transform hover:-translate-y-0.5"><p className="text-xs text-muted-foreground">{l}</p><p className="num mt-3 text-3xl font-medium">{v ?? "—"}</p></div>
         ))}
       </div>
       <Panel title="Customer liabilities by asset (from ledger)">

@@ -91,7 +91,7 @@ function AuthPage() {
       <div className="hero-grid hidden flex-col justify-between p-10 md:flex">
         <Logo onNavy />
         <div>
-          <h2 className="max-w-md text-3xl font-semibold text-navy-foreground">Disciplined investing, from deposit to execution.</h2>
+          <h2 className="max-w-md text-4xl font-semibold leading-tight text-navy-foreground">Disciplined investing, from deposit to execution.</h2>
           <p className="mt-4 max-w-sm text-sm text-navy-muted">Your balances are derived from an immutable double-entry ledger, verified by our finance team.</p>
         </div>
         <p className="text-xs text-navy-muted">Investing involves risk.</p>
@@ -103,7 +103,7 @@ function AuthPage() {
             {mode === "signup" ? "Open your account" : mode === "forgot" ? "Reset password" : "Welcome back"}
           </h1>
           {sent ? (
-            <p className="mt-6 rounded-lg border bg-card p-4 text-sm">{sent}</p>
+            <p className="card-surface mt-6 p-4 text-sm">{sent}</p>
           ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mode === "signup" && (
