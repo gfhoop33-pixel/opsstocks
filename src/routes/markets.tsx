@@ -26,11 +26,11 @@ function Markets() {
       <SiteHeader />
       <div className="mx-auto max-w-6xl px-5 py-12">
         <h1 className="text-3xl font-semibold">Markets</h1>
-        <div className="mt-8 overflow-hidden rounded-xl border bg-card">
+        <div className="mt-8 overflow-hidden card-surface">
           <div className="border-b px-5 py-4"><h2 className="font-semibold">Crypto</h2></div>
           <CryptoMarketTable />
         </div>
-        <div className="mt-8 overflow-hidden rounded-xl border bg-card">
+        <div className="mt-8 overflow-hidden card-surface">
           <div className="border-b px-5 py-4">
             <h2 className="font-semibold">Equities</h2>
             <p className="text-xs text-muted-foreground">Real-time equity quotes appear once a licensed market data provider is connected.</p>

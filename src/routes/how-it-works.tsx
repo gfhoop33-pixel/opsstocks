@@ -27,7 +27,7 @@ function Page() {
         <h1 className="text-3xl font-semibold md:text-4xl">How it works</h1>
         <div className="mt-10 space-y-10">
           {flows.map((f) => (
-            <section key={f.title} className="rounded-xl border bg-card p-6 md:p-8">
+            <section key={f.title} className="card-surface p-6 md:p-8">
               <h2 className="text-xl font-semibold">{f.title}</h2>
               <ol className="mt-5 space-y-3">
                 {f.steps.map((s, i) => (
