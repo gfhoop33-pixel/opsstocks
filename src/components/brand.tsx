@@ -1,13 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import logoUrl from "@/assets/opsstock-logo.png";
 
 export function Logo({ onNavy = false }: { onNavy?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-accent-foreground">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6">
-          <path d="M4 16l5-5 4 4 7-8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
+      <img src={logoUrl} alt="Ops Stock logo" className="h-8 w-8 rounded-lg" />
       <span className={`font-display text-[17px] font-semibold tracking-tight ${onNavy ? "text-navy-foreground" : "text-foreground"}`}>
         Ops Stock
       </span>
