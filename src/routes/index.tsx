@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { ArrowRight, ShieldCheck, BookCheck, Landmark, Scale } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { CryptoMarketTable } from "@/components/market-table";
@@ -23,7 +24,22 @@ const pillars = [
   { icon: Scale, title: "Authorized execution", body: "Investment orders are routed to licensed brokers and exchanges. We never simulate fills or returns." },
 ];
 
+function isNativeApp() {
+  const ua = navigator.userAgent;
+  return (
+    /; wv\)/.test(ua) ||
+    /OpsStockApp/i.test(ua) ||
+    "Capacitor" in window ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    new URLSearchParams(window.location.search).has("app")
+  );
+}
+
 function Index() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (isNativeApp()) navigate({ to: "/launch", replace: true });
+  }, [navigate]);
   return (
     <div className="min-h-screen">
       <SiteHeader />
