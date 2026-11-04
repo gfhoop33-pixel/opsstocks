@@ -44,7 +44,7 @@ function Launch() {
     return () => { alive = false; };
   }, [navigate]);
 
-  const S = slides[i];
+  const S = slides[i] ?? slides[0]!;
 
   return (
     <div className="launch-root hero-grid relative flex min-h-[100dvh] flex-col overflow-hidden text-navy-foreground">
