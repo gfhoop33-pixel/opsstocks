@@ -152,3 +152,22 @@
   border-radius: calc(var(--radius) + 6px);
   box-shadow: var(--shadow-card);
 }
+
+/* App launch experience */
+@keyframes launch-pop { from { opacity: 0; transform: scale(.6) rotateY(-50deg); } to { opacity: 1; transform: none; } }
+@keyframes launch-ring { from { opacity: 0; transform: scale(.4); } 60% { opacity: 1; } to { opacity: .7; transform: scale(1); } }
+@keyframes launch-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes launch-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes launch-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+.launch-root { perspective: 800px; }
+.launch-logo { animation: launch-pop .9s cubic-bezier(.2,.8,.2,1) both .2s; }
+.launch-ring { animation: launch-ring 1.2s cubic-bezier(.2,.8,.2,1) both; }
+.launch-ring-2 { animation-delay: .15s; }
+.launch-fade { animation: launch-fade .7s ease-out both .8s; }
+.launch-delay { animation-delay: 1.05s; }
+.launch-screen { animation: launch-fade .5s cubic-bezier(.2,.8,.2,1) both; }
+.launch-bar { transform-origin: bottom; animation: launch-bar .8s cubic-bezier(.2,.8,.2,1) both; }
+.launch-line { stroke-dasharray: 420; animation: launch-draw 1.6s ease-out both .5s; }
+@media (prefers-reduced-motion: reduce) {
+  .launch-root *, .launch-root *::before { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
+}
