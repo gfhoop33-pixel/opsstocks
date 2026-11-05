@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, ArrowDownToLine, ArrowUpFromLine, LineChart, UserCog, LifeBuoy, Shield, LogOut, Bell } from "lucide-react";
+import { LayoutDashboard, ArrowDownToLine, ArrowUpFromLine, LineChart, UserCog, LifeBuoy, Shield, LogOut, Bell, PiggyBank } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/brand";
 import { useRoles } from "@/lib/session";
@@ -15,6 +15,7 @@ const items = [
   { to: "/app/invest", label: "Invest", icon: LineChart },
   { to: "/app/deposit", label: "Deposit", icon: ArrowDownToLine },
   { to: "/app/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
+  { to: "/app/retirement", label: "401(k)", icon: PiggyBank },
   { to: "/app/settings", label: "Profile & security", icon: UserCog },
   { to: "/app/support", label: "Support", icon: LifeBuoy },
 ] as const;
@@ -82,7 +83,7 @@ function AppShell() {
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-10"><Outlet /></main>
       </div>
-      <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-6 rounded-full bg-navy p-1.5 shadow-lg md:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-7 rounded-full bg-navy p-1.5 shadow-lg md:hidden">
         {items.map((i) => (
           <Link key={i.to} to={i.to} activeOptions={{ exact: "exact" in i }} aria-label={i.label}
             className="flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] text-navy-muted"
