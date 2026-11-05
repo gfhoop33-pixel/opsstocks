@@ -190,8 +190,8 @@ function Planner() {
           </div>
           <div className="space-y-1.5"><Label>Current savings</Label><Input inputMode="decimal" value={current} onChange={(e) => setCurrent(e.target.value)} /></div>
           <div className="space-y-1.5"><Label>Annual salary</Label><Input inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} /></div>
-          <div className="space-y-2"><Label>Your contribution: {pct}% of salary</Label><Slider min={0} max={30} step={1} value={[pct]} onValueChange={(v) => setPct(v[0])} /></div>
-          <div className="space-y-2"><Label>Expected annual return: {ret}%</Label><Slider min={0} max={12} step={0.5} value={[ret]} onValueChange={(v) => setRet(v[0])} /></div>
+          <div className="space-y-2"><Label>Your contribution: {pct}% of salary</Label><Slider min={0} max={30} step={1} value={[pct]} onValueChange={(v) => setPct(v[0] ?? 0)} /></div>
+          <div className="space-y-2"><Label>Expected annual return: {ret}%</Label><Slider min={0} max={12} step={0.5} value={[ret]} onValueChange={(v) => setRet(v[0] ?? 0)} /></div>
           <div className="space-y-1.5"><Label>Savings goal</Label><Input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value)} /></div>
           <p className="text-xs text-muted-foreground">Assumes a 50% employer match up to 6% of salary. Estimates only; not financial advice and not a guarantee of returns.</p>
         </div>
