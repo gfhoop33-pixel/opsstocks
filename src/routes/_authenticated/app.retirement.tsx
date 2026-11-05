@@ -42,12 +42,12 @@ function DemoNotice() {
   return (
     <div className="mb-6 flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-      <p><strong>Demo preview — not a real retirement account.</strong> All figures below are illustrative sample data. Your 401(k) is held and administered by a qualified custodian, not by Ops Stock — we never take custody of retirement funds or move them. This section is a planning and reporting view, kept separate from your brokerage account and your balances. Account opening, contributions, investments and distributions stay disabled until the custodian arrangement is live.</p>
+      <p><strong>Demo preview — not a real retirement account.</strong> All figures below are illustrative sample data. Your 401(k) is held and administered by Fidelity Workplace, not by Ops Stock — we never take custody of retirement funds or move them. This section is a planning and reporting view, kept separate from your brokerage account and your balances. Account opening, contributions, investments and distributions stay disabled until the Fidelity Workplace arrangement is live.</p>
     </div>
   );
 }
 
-function disabled() { toast.info("Not available yet — 401(k) services run through the plan custodian and open once that arrangement is live."); }
+function disabled() { toast.info("Not available yet — 401(k) services run through Fidelity Workplace and open once that arrangement is live."); }
 
 function Retirement() {
   return (
@@ -105,8 +105,8 @@ function Account() {
       <Panel title="Custodian & plan administration">
         <div className="grid gap-3 p-6 sm:grid-cols-3">
           {[
-            { k: "Retirement assets held by", v: "Qualified custodian", s: "Not yet appointed" },
-            { k: "Contributions & distributions", v: "Processed by the custodian", s: "Ops Stock never moves retirement funds" },
+            { k: "Retirement assets held by", v: "Fidelity Workplace", s: "Arrangement in progress — not yet live" },
+            { k: "Contributions & distributions", v: "Processed by Fidelity", s: "Ops Stock never moves retirement funds" },
             { k: "Ops Stock role", v: "Planning & reporting", s: "Interface only" },
           ].map((r) => (
             <div key={r.k} className="rounded-xl bg-secondary p-4">
@@ -247,7 +247,7 @@ function Manage() {
       </Panel>
       <Panel title="Withdrawals & distributions">
         <div className="space-y-3 p-6 text-sm text-muted-foreground">
-          <p>Hardship withdrawals, loans, rollovers and retirement distributions are processed by the plan custodian and may carry taxes and early-withdrawal penalties.</p>
+          <p>Hardship withdrawals, loans, rollovers and retirement distributions are processed by Fidelity Workplace and may carry taxes and early-withdrawal penalties.</p>
           <Button onClick={disabled}><Lock className="mr-2 h-4 w-4" />Request distribution</Button>
         </div>
       </Panel>
