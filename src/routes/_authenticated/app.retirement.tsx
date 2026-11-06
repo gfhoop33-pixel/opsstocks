@@ -112,7 +112,7 @@ function OpenAccount() {
     setBusy(true);
     const { error } = await supabase.rpc("open_retirement_account", { _unlock_date: date });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Retirement Savings account opened");
     qc.invalidateQueries({ queryKey: ["retirement-account"] });
   }
@@ -144,13 +144,13 @@ function Move({ r, locked, unlock, userId }: { r: ReturnType<typeof useRetiremen
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const amt = Number(amount);
-    if (!asset) return toast.error("Choose an asset");
-    if (!(amt > 0) || amt > max) return toast.error("Enter a valid amount");
+    if (!asset) { toast.error("Choose an asset"); return; }
+    if (!(amt > 0) || amt > max) { toast.error("Enter a valid amount"); return; }
     setBusy(true);
     const fn = mode === "in" ? "retirement_contribute" : "retirement_withdraw";
     const { error } = await supabase.rpc(fn, { _asset: asset, _amount: amt, _idem: idem });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success(mode === "in" ? "Moved to Retirement Savings" : "Released to your wallet");
     setAmount(""); setIdem(crypto.randomUUID());
     qc.invalidateQueries({ queryKey: ["retirement-entries", userId] });
