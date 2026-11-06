@@ -16,3 +16,4 @@
 - Roles live only in `user_roles`, checked via has_role/is_staff/is_finance — why: avoid privilege escalation.
 - Public site = top-level routes; customer area = `/_authenticated/app/*`; admin = `/_authenticated/admin` (server-enforced by RLS + function checks).
 - Investment execution is never simulated; a request is "completed" only with a real provider reference.
+- Retirement Savings balances live in the `user_retirement` ledger account, moved only via open_retirement_account / retirement_contribute / retirement_withdraw — why: same atomic, idempotent ledger guarantees as other money movement.
