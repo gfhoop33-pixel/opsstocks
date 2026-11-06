@@ -417,6 +417,24 @@ export type Database = {
         }
         Relationships: []
       }
+      retirement_accounts: {
+        Row: {
+          created_at: string
+          unlock_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          unlock_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          unlock_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       support_tickets: {
         Row: {
           created_at: string
@@ -600,6 +618,10 @@ export type Database = {
         Args: { _body: string; _title: string; _user: string }
         Returns: undefined
       }
+      open_retirement_account: {
+        Args: { _unlock_date: string }
+        Returns: undefined
+      }
       post_transfer: {
         Args: {
           _amount: number
@@ -627,6 +649,14 @@ export type Database = {
           _idem: string
           _network: string
         }
+        Returns: string
+      }
+      retirement_contribute: {
+        Args: { _amount: number; _asset: string; _idem: string }
+        Returns: string
+      }
+      retirement_withdraw: {
+        Args: { _amount: number; _asset: string; _idem: string }
         Returns: string
       }
       review_deposit: {

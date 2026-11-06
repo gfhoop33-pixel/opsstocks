@@ -1,200 +1,221 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, PiggyBank, Building2, TrendingUp, Wallet, Lock, FileText, Users } from "lucide-react";
-import { PageTitle, Panel, StatCard } from "@/components/page-title";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { PiggyBank, Lock, Unlock, CalendarClock, Link2, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { PageTitle, Panel, StatCard, Empty } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { fmtUsd } from "@/lib/format";
-import { projectBalance, requiredMonthly, employerMatch } from "@/lib/retirement";
+import { fmtUsd, fmtAmount, fmtDate, errMsg } from "@/lib/format";
+import { projectBalance, requiredMonthly } from "@/lib/retirement";
 
 export const Route = createFileRoute("/_authenticated/app/retirement")({
-  head: () => ({ meta: [{ title: "401(k) Retirement (Demo) — Ops Stock" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Retirement Savings — Ops Stock" }, { name: "robots", content: "noindex" }] }),
   component: Retirement,
 });
 
-// ILLUSTRATIVE SAMPLE DATA — not a real account, not linked to the ledger.
-const DEMO = { employee: 18400, employer: 7360, growth: 6240, vestedPct: 0.6 };
-const balance = DEMO.employee + DEMO.employer + DEMO.growth;
-const vested = DEMO.employee + DEMO.growth + DEMO.employer * DEMO.vestedPct;
-const allocation = [
-  { name: "US Total Market ETF", type: "ETF", pct: 40, risk: "Medium" },
-  { name: "International Index Fund", type: "Mutual fund", pct: 20, risk: "Medium" },
-  { name: "Target Date 2055 Fund", type: "Mutual fund", pct: 20, risk: "Medium" },
-  { name: "US Aggregate Bond ETF", type: "ETF", pct: 15, risk: "Low" },
-  { name: "Stable Value Fund", type: "Stable value", pct: 5, risk: "Low" },
-];
-const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-const history = Array.from({ length: 24 }, (_, i) => ({
-  t: new Date(2025, i, 1).toLocaleDateString("en-US", { month: "short", year: "2-digit" }),
-  v: Math.round(8000 + i * 1000 + Math.sin(i / 2) * 900),
-}));
-const contribs = Array.from({ length: 6 }, (_, i) => ({
-  date: new Date(2026, 9 - i, 15).toLocaleDateString("en-US", { dateStyle: "medium" }),
-  employee: 766.67, employer: 306.67,
-}));
+type Entry = { id: number; asset_code: string; debit: number; credit: number; created_at: string; account: string };
 
-function DemoNotice() {
-  return (
-    <div className="mb-6 flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-      <p><strong>Demo preview — not a real retirement account.</strong> All figures below are illustrative sample data. Your 401(k) is held and administered by Fidelity Workplace, not by Ops Stock — we never take custody of retirement funds or move them. This section is a planning and reporting view, kept separate from your brokerage account and your balances. Account opening, contributions, investments and distributions stay disabled until the Fidelity Workplace arrangement is live.</p>
-    </div>
-  );
+function useRetirement(userId: string) {
+  const account = useQuery({
+    queryKey: ["retirement-account", userId],
+    queryFn: async () => (await supabase.from("retirement_accounts").select("*").eq("user_id", userId).maybeSingle()).data,
+  });
+  const entries = useQuery({
+    queryKey: ["retirement-entries", userId],
+    queryFn: async () => ((await supabase.from("ledger_entries").select("id, asset_code, debit, credit, created_at, account")
+      .eq("user_id", userId).eq("account", "user_retirement").order("created_at", { ascending: false })).data ?? []) as Entry[],
+  });
+  const wallet = useQuery({
+    queryKey: ["balances", userId],
+    queryFn: async () => (await supabase.from("account_balances").select("*").eq("user_id", userId)).data ?? [],
+  });
+  const byAsset = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of entries.data ?? []) m.set(e.asset_code, (m.get(e.asset_code) ?? 0) + Number(e.credit) - Number(e.debit));
+    return [...m.entries()].filter(([, v]) => v !== 0);
+  }, [entries.data]);
+  return { account, entries, wallet, byAsset };
 }
-
-function disabled() { toast.info("Not available yet — 401(k) services run through Fidelity Workplace and open once that arrangement is live."); }
 
 function Retirement() {
+  const { user } = Route.useRouteContext();
+  const r = useRetirement(user.id);
+  const acct = r.account.data;
+  const locked = acct ? new Date() < new Date(acct.unlock_date) : true;
   return (
     <>
-      <PageTitle title="401(k) Retirement" sub="Plan for retirement in a space kept separate from your brokerage investments."
-        action={<Button onClick={disabled} variant="outline"><Lock className="mr-2 h-4 w-4" />Open account (coming soon)</Button>} />
-      <DemoNotice />
-      <Tabs defaultValue="overview">
-        <TabsList className="flex-wrap h-auto">
-          {["overview", "account", "portfolio", "planner", "manage"].map((t) => <TabsTrigger key={t} value={t} className="capitalize">{t}</TabsTrigger>)}
-        </TabsList>
-        <TabsContent value="overview" className="mt-4 space-y-4"><Overview /></TabsContent>
-        <TabsContent value="account" className="mt-4 space-y-4"><Account /></TabsContent>
-        <TabsContent value="portfolio" className="mt-4 space-y-4"><Portfolio /></TabsContent>
-        <TabsContent value="planner" className="mt-4"><Planner /></TabsContent>
-        <TabsContent value="manage" className="mt-4"><Manage /></TabsContent>
-      </Tabs>
-    </>
-  );
-}
-
-function Overview() {
-  return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total retirement savings" value={fmtUsd(balance)} hint="Sample" icon={<PiggyBank />} />
-        <StatCard label="Your contributions" value={fmtUsd(DEMO.employee)} icon={<Wallet />} />
-        <StatCard label="Employer match" value={fmtUsd(DEMO.employer)} icon={<Building2 />} />
-        <StatCard label="Investment growth" value={fmtUsd(DEMO.growth)} hint={`+${((DEMO.growth / (balance - DEMO.growth)) * 100).toFixed(1)}% sample`} icon={<TrendingUp />} />
-      </div>
-      <Panel title="Balance history (sample)">
-        <div className="h-72 p-4">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={history}>
-              <XAxis dataKey="t" tick={{ fontSize: 11 }} interval={3} stroke="var(--muted-foreground)" />
-              <YAxis tick={{ fontSize: 11 }} width={70} stroke="var(--muted-foreground)" tickFormatter={(v) => fmtUsd(v)} />
-              <Tooltip formatter={(v: number) => fmtUsd(v)} />
-              <Area dataKey="v" stroke="var(--chart-1)" fill="var(--accent)" fillOpacity={0.3} strokeWidth={2} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </Panel>
-    </>
-  );
-}
-
-function Account() {
-  return (
-    <>
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatCard label="Account balance" value={fmtUsd(balance)} hint="Sample" />
-        <StatCard label="Vested balance" value={fmtUsd(vested)} hint={`Employer match ${DEMO.vestedPct * 100}% vested`} />
-        <StatCard label="Unvested balance" value={fmtUsd(balance - vested)} hint="Vests over 5-year schedule" />
-      </div>
-      <Panel title="Custodian & plan administration">
-        <div className="grid gap-3 p-6 sm:grid-cols-3">
-          {[
-            { k: "Retirement assets held by", v: "Fidelity Workplace", s: "Arrangement in progress — not yet live" },
-            { k: "Contributions & distributions", v: "Processed by Fidelity", s: "Ops Stock never moves retirement funds" },
-            { k: "Ops Stock role", v: "Planning & reporting", s: "Interface only" },
-          ].map((r) => (
-            <div key={r.k} className="rounded-xl bg-secondary p-4">
-              <p className="text-xs text-muted-foreground">{r.k}</p>
-              <p className="mt-1 font-medium">{r.v}</p>
-              <p className="text-xs text-muted-foreground">{r.s}</p>
+      <PageTitle title="Retirement Savings" sub="Set money aside for later. Savings stay locked until the date you choose." />
+      {r.account.isLoading ? null : !acct ? <OpenAccount /> : (
+        <Tabs defaultValue="overview">
+          <TabsList className="h-auto flex-wrap">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="move">Add / withdraw</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
+            <TabsTrigger value="planner">Planner</TabsTrigger>
+            <TabsTrigger value="fidelity">Fidelity 401(k)</TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview" className="mt-4 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <StatCard label="Assets saved" value={String(r.byAsset.length)} icon={<PiggyBank />} />
+              <StatCard label="Unlocks on" value={fmtDate(acct.unlock_date)} icon={<CalendarClock />} />
+              <StatCard label="Status" value={locked ? "Locked" : "Unlocked"} icon={locked ? <Lock /> : <Unlock />} />
             </div>
-          ))}
-        </div>
-      </Panel>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Contribution history (sample)">
-          <div className="divide-y">
-            {contribs.map((c) => (
-              <div key={c.date} className="flex justify-between px-6 py-3 text-sm">
-                <span>{c.date}</span>
-                <span className="num text-right">You {fmtUsd(c.employee)} · Employer {fmtUsd(c.employer)}</span>
-              </div>
-            ))}
-          </div>
-        </Panel>
-        <Panel title="Statements">
-          <div className="divide-y">
-            {["Q3 2026", "Q2 2026", "Q1 2026", "Annual 2025"].map((s) => (
-              <button key={s} onClick={disabled} className="flex w-full items-center justify-between px-6 py-3 text-sm hover:bg-secondary">
-                <span className="flex items-center gap-2"><FileText className="h-4 w-4" />{s} statement</span>
-                <span className="text-xs text-muted-foreground">Sample · unavailable</span>
-              </button>
-            ))}
-          </div>
-        </Panel>
-      </div>
+            <Panel title="Your savings">
+              {r.byAsset.length === 0 ? <Empty>Nothing saved yet. Use “Add / withdraw” to move money in from your wallet.</Empty> : (
+                <div className="divide-y">
+                  {r.byAsset.map(([a, v]) => (
+                    <div key={a} className="flex justify-between px-6 py-3 text-sm"><span className="font-medium">{a}</span><span className="num">{fmtAmount(v)} {a}</span></div>
+                  ))}
+                </div>
+              )}
+            </Panel>
+          </TabsContent>
+          <TabsContent value="move" className="mt-4"><Move r={r} locked={locked} unlock={acct.unlock_date} userId={user.id} /></TabsContent>
+          <TabsContent value="activity" className="mt-4">
+            <Panel title="Account activity">
+              {(r.entries.data ?? []).length === 0 ? <Empty>No activity yet.</Empty> : (
+                <div className="divide-y">
+                  {r.entries.data!.map((e) => {
+                    const inn = Number(e.credit) > 0;
+                    return (
+                      <div key={e.id} className="flex justify-between px-6 py-3 text-sm">
+                        <span>{inn ? "Added from wallet" : "Released to wallet"} · {fmtDate(e.created_at)}</span>
+                        <span className="num">{inn ? "+" : "−"}{fmtAmount(inn ? e.credit : e.debit)} {e.asset_code}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Panel>
+          </TabsContent>
+          <TabsContent value="planner" className="mt-4"><Planner /></TabsContent>
+          <TabsContent value="fidelity" className="mt-4"><Fidelity /></TabsContent>
+        </Tabs>
+      )}
+      {!acct && !r.account.isLoading && <div className="mt-6"><Fidelity /></div>}
     </>
   );
 }
 
-function Portfolio() {
-  const low = allocation.filter((a) => a.risk === "Low").reduce((s, a) => s + a.pct, 0);
+function OpenAccount() {
+  const qc = useQueryClient();
+  const minDate = new Date(); minDate.setFullYear(minDate.getFullYear() + 1);
+  const [date, setDate] = useState(() => { const d = new Date(); d.setFullYear(d.getFullYear() + 20); return d.toISOString().slice(0, 10); });
+  const [busy, setBusy] = useState(false);
+  async function open() {
+    setBusy(true);
+    const { error } = await supabase.rpc("open_retirement_account", { _unlock_date: date });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Retirement Savings account opened");
+    qc.invalidateQueries({ queryKey: ["retirement-account"] });
+  }
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
-      <Panel title="Allocation (sample)">
-        <div className="h-64 p-4">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={allocation} dataKey="pct" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={2}>
-                {allocation.map((_, i) => <Cell key={i} fill={colors[i]} />)}
-              </Pie>
-              <Tooltip formatter={(v: number) => `${v}%`} />
-            </PieChart>
-          </ResponsiveContainer>
+    <Panel title="Open your Retirement Savings account">
+      <div className="space-y-4 p-6 text-sm">
+        <p className="text-muted-foreground">Move money from your wallet into savings. It stays locked until the unlock date you pick, then you can move it back. The date can’t be changed after opening.</p>
+        <div className="max-w-xs space-y-1.5">
+          <Label>Unlock date (at least 1 year from today)</Label>
+          <Input type="date" min={minDate.toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
-        <div className="grid grid-cols-2 gap-3 px-6 pb-6 text-sm">
-          <div className="rounded-xl bg-secondary p-3"><p className="text-xs text-muted-foreground">Risk level</p><p className="font-medium">Moderate</p></div>
-          <div className="rounded-xl bg-secondary p-3"><p className="text-xs text-muted-foreground">Diversification</p><p className="font-medium">{allocation.length} funds · {low}% defensive</p></div>
+        <Button onClick={open} disabled={busy}><PiggyBank className="mr-2 h-4 w-4" />{busy ? "Opening…" : "Open account"}</Button>
+      </div>
+    </Panel>
+  );
+}
+
+function Move({ r, locked, unlock, userId }: { r: ReturnType<typeof useRetirement>; locked: boolean; unlock: string; userId: string }) {
+  const qc = useQueryClient();
+  const [mode, setMode] = useState<"in" | "out">("in");
+  const [asset, setAsset] = useState("");
+  const [amount, setAmount] = useState("");
+  const [idem, setIdem] = useState(() => crypto.randomUUID());
+  const [busy, setBusy] = useState(false);
+  const options = mode === "in"
+    ? (r.wallet.data ?? []).filter((b) => Number(b.available) > 0).map((b) => [b.asset_code!, Number(b.available)] as const)
+    : r.byAsset;
+  const max = options.find(([a]) => a === asset)?.[1] ?? 0;
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const amt = Number(amount);
+    if (!asset) { toast.error("Choose an asset"); return; }
+    if (!(amt > 0) || amt > max) { toast.error("Enter a valid amount"); return; }
+    setBusy(true);
+    const fn = mode === "in" ? "retirement_contribute" : "retirement_withdraw";
+    const { error } = await supabase.rpc(fn, { _asset: asset, _amount: amt, _idem: idem });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(mode === "in" ? "Moved to Retirement Savings" : "Released to your wallet");
+    setAmount(""); setIdem(crypto.randomUUID());
+    qc.invalidateQueries({ queryKey: ["retirement-entries", userId] });
+    qc.invalidateQueries({ queryKey: ["balances", userId] });
+  }
+  return (
+    <Panel title="Add or withdraw">
+      <form onSubmit={submit} className="max-w-md space-y-4 p-6 text-sm">
+        <div className="flex gap-2">
+          <Button type="button" variant={mode === "in" ? "default" : "outline"} onClick={() => { setMode("in"); setAsset(""); }}><ArrowDownToLine className="mr-2 h-4 w-4" />Add from wallet</Button>
+          <Button type="button" variant={mode === "out" ? "default" : "outline"} onClick={() => { setMode("out"); setAsset(""); }}><ArrowUpFromLine className="mr-2 h-4 w-4" />Withdraw</Button>
         </div>
-      </Panel>
-      <Panel title="Eligible investment options">
-        <div className="divide-y">
-          {allocation.map((a, i) => (
-            <div key={a.name} className="flex items-center justify-between gap-3 px-6 py-3 text-sm">
-              <span className="flex items-center gap-3"><span className="h-3 w-3 rounded-full" style={{ background: colors[i] }} /><span><p className="font-medium">{a.name}</p><p className="text-xs text-muted-foreground">{a.type} · {a.risk} risk</p></span></span>
-              <span className="num">{a.pct}%</span>
+        {mode === "out" && locked ? (
+          <p className="flex items-center gap-2 rounded-xl bg-secondary p-4"><Lock className="h-4 w-4" />Your savings are locked until {fmtDate(unlock)}.</p>
+        ) : options.length === 0 ? (
+          <p className="text-muted-foreground">{mode === "in" ? "Your wallet has no available balance. Make a deposit first." : "Nothing to withdraw."}</p>
+        ) : (
+          <>
+            <div className="space-y-1.5">
+              <Label>Asset</Label>
+              <select className="h-10 w-full rounded-xl border bg-card px-3" value={asset} onChange={(e) => setAsset(e.target.value)}>
+                <option value="">Choose…</option>
+                {options.map(([a, v]) => <option key={a} value={a}>{a} — {fmtAmount(v)} available</option>)}
+              </select>
             </div>
-          ))}
-        </div>
-        <div className="p-6 pt-2"><Button variant="outline" onClick={disabled}><Lock className="mr-2 h-4 w-4" />Change allocation</Button></div>
-      </Panel>
-    </div>
+            <div className="space-y-1.5">
+              <Label>Amount</Label>
+              <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
+              {asset && <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setAmount(String(max))}>Use max ({fmtAmount(max)})</button>}
+            </div>
+            {mode === "in" && <p className="text-xs text-muted-foreground">Money added stays locked until {fmtDate(unlock)}.</p>}
+            <Button type="submit" disabled={busy}>{busy ? "Working…" : mode === "in" ? "Move to savings" : "Release to wallet"}</Button>
+          </>
+        )}
+      </form>
+    </Panel>
+  );
+}
+
+function Fidelity() {
+  return (
+    <Panel title="Connect a Fidelity 401(k)">
+      <div className="flex flex-col gap-4 p-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-muted-foreground">Want an employer-style 401(k) held by Fidelity instead? This option is paused until our agreement with Fidelity is in place. Your Ops Stock Retirement Savings is separate and not connected to Fidelity.</p>
+        <Button variant="outline" onClick={() => toast.info("Fidelity connection is paused until the agreement is finalised.")}><Link2 className="mr-2 h-4 w-4" />Connect to Fidelity (paused)</Button>
+      </div>
+    </Panel>
   );
 }
 
 function Planner() {
-  const [age, setAge] = useState(32);
+  const [age, setAge] = useState(30);
   const [retireAge, setRetireAge] = useState(65);
-  const [current, setCurrent] = useState(String(balance));
-  const [salary, setSalary] = useState("85000");
-  const [pct, setPct] = useState(8);
-  const [ret, setRet] = useState(6);
-  const [goal, setGoal] = useState("1500000");
+  const [current, setCurrent] = useState("0");
+  const [monthlyIn, setMonthlyIn] = useState("0");
+  const [ret, setRet] = useState(5);
+  const [goal, setGoal] = useState("0");
   const years = Math.max(0, retireAge - age);
-  const sal = Number(salary) || 0;
-  const match = employerMatch(sal, pct / 100, 0.5, 0.06);
-  const monthly = (sal * (pct / 100) + match) / 12;
-  const projected = projectBalance({ current: Number(current) || 0, monthly, annualReturn: ret / 100, years });
-  const need = requiredMonthly({ current: Number(current) || 0, goal: Number(goal) || 0, annualReturn: ret / 100, years });
+  const monthly = Number(monthlyIn) || 0;
+  const cur = Number(current) || 0;
+  const projected = projectBalance({ current: cur, monthly, annualReturn: ret / 100, years });
+  const need = requiredMonthly({ current: cur, goal: Number(goal) || 0, annualReturn: ret / 100, years });
   const curve = useMemo(() => Array.from({ length: years + 1 }, (_, y) => ({
-    t: age + y, v: Math.round(projectBalance({ current: Number(current) || 0, monthly, annualReturn: ret / 100, years: y })),
-  })), [years, age, current, monthly, ret]);
+    t: age + y, v: Math.round(projectBalance({ current: cur, monthly, annualReturn: ret / 100, years: y })),
+  })), [years, age, cur, monthly, ret]);
   return (
     <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
       <Panel title="Your assumptions">
@@ -203,18 +224,16 @@ function Planner() {
             <div className="space-y-1.5"><Label>Current age</Label><Input type="number" value={age} onChange={(e) => setAge(Number(e.target.value))} /></div>
             <div className="space-y-1.5"><Label>Retire at</Label><Input type="number" value={retireAge} onChange={(e) => setRetireAge(Number(e.target.value))} /></div>
           </div>
-          <div className="space-y-1.5"><Label>Current savings</Label><Input inputMode="decimal" value={current} onChange={(e) => setCurrent(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label>Annual salary</Label><Input inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} /></div>
-          <div className="space-y-2"><Label>Your contribution: {pct}% of salary</Label><Slider min={0} max={30} step={1} value={[pct]} onValueChange={(v) => setPct(v[0] ?? 0)} /></div>
+          <div className="space-y-1.5"><Label>Current savings (USD)</Label><Input inputMode="decimal" value={current} onChange={(e) => setCurrent(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Monthly saving (USD)</Label><Input inputMode="decimal" value={monthlyIn} onChange={(e) => setMonthlyIn(e.target.value)} /></div>
           <div className="space-y-2"><Label>Expected annual return: {ret}%</Label><Slider min={0} max={12} step={0.5} value={[ret]} onValueChange={(v) => setRet(v[0] ?? 0)} /></div>
-          <div className="space-y-1.5"><Label>Savings goal</Label><Input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value)} /></div>
-          <p className="text-xs text-muted-foreground">Assumes a 50% employer match up to 6% of salary. Estimates only; not financial advice and not a guarantee of returns.</p>
+          <div className="space-y-1.5"><Label>Savings goal (USD)</Label><Input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value)} /></div>
+          <p className="text-xs text-muted-foreground">Estimates only; not financial advice and not a guarantee of returns.</p>
         </div>
       </Panel>
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <StatCard label={`Projected at ${retireAge}`} value={fmtUsd(Math.round(projected))} />
-          <StatCard label="Monthly contribution (incl. match)" value={fmtUsd(Math.round(monthly))} hint={`Match ${fmtUsd(Math.round(match / 12))}/mo`} />
           <StatCard label="Needed monthly for goal" value={fmtUsd(Math.round(need))} hint={projected >= (Number(goal) || 0) ? "On track" : "Below goal"} />
         </div>
         <Panel title="Projected growth">
@@ -230,34 +249,6 @@ function Planner() {
           </div>
         </Panel>
       </div>
-    </div>
-  );
-}
-
-function Manage() {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="Beneficiaries (sample)">
-        <div className="divide-y">
-          {[{ n: "Primary beneficiary", s: "Spouse · 100%" }, { n: "Contingent beneficiary", s: "Not set" }].map((b) => (
-            <div key={b.n} className="flex items-center gap-3 px-6 py-3 text-sm"><Users className="h-4 w-4" /><div><p className="font-medium">{b.n}</p><p className="text-xs text-muted-foreground">{b.s}</p></div></div>
-          ))}
-        </div>
-        <div className="p-6 pt-2"><Button variant="outline" onClick={disabled}><Lock className="mr-2 h-4 w-4" />Edit beneficiaries</Button></div>
-      </Panel>
-      <Panel title="Withdrawals & distributions">
-        <div className="space-y-3 p-6 text-sm text-muted-foreground">
-          <p>Hardship withdrawals, loans, rollovers and retirement distributions are processed by Fidelity Workplace and may carry taxes and early-withdrawal penalties.</p>
-          <Button onClick={disabled}><Lock className="mr-2 h-4 w-4" />Request distribution</Button>
-        </div>
-      </Panel>
-      <Panel title="Account activity (sample)" className="lg:col-span-2">
-        <div className="divide-y">
-          {contribs.slice(0, 4).map((c) => (
-            <div key={c.date} className="flex justify-between px-6 py-3 text-sm"><span>Payroll contribution · {c.date}</span><span className="num">{fmtUsd(c.employee + c.employer)}</span></div>
-          ))}
-        </div>
-      </Panel>
     </div>
   );
 }

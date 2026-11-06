@@ -15,7 +15,7 @@ const items = [
   { to: "/app/invest", label: "Invest", icon: LineChart },
   { to: "/app/deposit", label: "Deposit", icon: ArrowDownToLine },
   { to: "/app/withdraw", label: "Withdraw", icon: ArrowUpFromLine },
-  { to: "/app/retirement", label: "401(k)", icon: PiggyBank },
+  { to: "/app/retirement", label: "Retirement", icon: PiggyBank },
   { to: "/app/settings", label: "Profile & security", icon: UserCog },
   { to: "/app/support", label: "Support", icon: LifeBuoy },
 ] as const;
