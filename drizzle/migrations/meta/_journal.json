@@ -15,6 +15,13 @@
       "when": 1793667103243,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793924000455,
+      "tag": "0002_retirement_savings",
+      "breakpoints": true
     }
   ]
 }
