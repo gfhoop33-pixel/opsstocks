@@ -22,6 +22,13 @@
       "when": 1793924000455,
       "tag": "0002_retirement_savings",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796084222374,
+      "tag": "0003_bank_transfers_and_retirement_fix",
+      "breakpoints": true
     }
   ]
 }

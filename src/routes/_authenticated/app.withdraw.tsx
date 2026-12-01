@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/brand";
 import { fmtAmount, fmtDate, short, errMsg } from "@/lib/format";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BankWithdraw } from "@/components/bank-transfers";
 
 export const Route = createFileRoute("/_authenticated/app/withdraw")({ component: Withdraw });
 
@@ -60,12 +62,16 @@ function Withdraw() {
   return (
     <>
       <PageTitle title="Withdraw" sub="Requested funds are reserved immediately and released only after administrator approval." />
-      <Panel title="New withdrawal">
+      <Tabs defaultValue="crypto">
+      <TabsList className="mb-4"><TabsTrigger value="crypto">Crypto</TabsTrigger><TabsTrigger value="bank">Bank account</TabsTrigger></TabsList>
+      <TabsContent value="bank"><BankWithdraw userId={user.id} balances={balances.data ?? []} /></TabsContent>
+      <TabsContent value="crypto">
+      <Panel title="New crypto withdrawal">
         <form onSubmit={submit} className="grid gap-4 p-5 md:grid-cols-2">
           <div className="space-y-1.5 md:col-span-2">
             <Label>Asset</Label>
             <div className="flex flex-wrap gap-2">
-              {(balances.data ?? []).filter((b) => Number(b.available) > 0).map((b) => (
+              {(balances.data ?? []).filter((b) => Number(b.available) > 0 && b.asset_code !== "USD").map((b) => (
                 <Button key={b.asset_code} type="button" size="sm" variant={asset === b.asset_code ? "default" : "outline"} onClick={() => setAsset(b.asset_code!)}>
                   {b.asset_code} <span className="num text-xs opacity-70">{fmtAmount(b.available)}</span>
                 </Button>
@@ -82,6 +88,8 @@ function Withdraw() {
           </div>
         </form>
       </Panel>
+      </TabsContent>
+      </Tabs>
       <div className="mt-4">
         <Panel title="Withdrawal history">
           {!history.data?.length ? <Empty>No withdrawals yet.</Empty> : (
@@ -90,8 +98,8 @@ function Withdraw() {
                 <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
                   <div className="min-w-0">
                     <p className="num">{fmtAmount(w.amount)} {w.asset_code} <span className="text-xs text-muted-foreground">· {w.network}</span></p>
-                    <p className="num text-xs text-muted-foreground">to {short(w.destination_address)} · {fmtDate(w.created_at)}</p>
-                    {w.tx_hash && <p className="num text-xs text-muted-foreground">tx {short(w.tx_hash)}</p>}
+                    <p className="num text-xs text-muted-foreground">to {w.bank_account_id ? w.destination_address.replace(/\d(?=\d{4})/g, "•") : short(w.destination_address)} · {fmtDate(w.created_at)}</p>
+                    {w.tx_hash && <p className="num text-xs text-muted-foreground">{w.bank_account_id ? "ref" : "tx"} {short(w.tx_hash)}</p>}
                     {w.requires_dual_approval && w.status === "pending" && <p className="text-xs text-muted-foreground">Dual approval · {w.first_approver ? "1 of 2" : "0 of 2"}</p>}
                   </div>
                   <div className="flex items-center gap-2">

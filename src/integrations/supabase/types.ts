@@ -74,6 +74,155 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_deposits: {
+        Row: {
+          amount: number
+          bank_account_id: string
+          created_at: string
+          currency: string
+          id: string
+          ledger_transaction_id: string | null
+          proof_path: string
+          reference: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["request_status"]
+          user_id: string
+          verified_amount: number | null
+        }
+        Insert: {
+          amount: number
+          bank_account_id: string
+          created_at?: string
+          currency: string
+          id?: string
+          ledger_transaction_id?: string | null
+          proof_path: string
+          reference: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          user_id: string
+          verified_amount?: number | null
+        }
+        Update: {
+          amount?: number
+          bank_account_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          ledger_transaction_id?: string | null
+          proof_path?: string
+          reference?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          user_id?: string
+          verified_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_deposits_bank_account_id_fkey"
+            columns: ["bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "company_bank_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_deposits_currency_fkey"
+            columns: ["currency"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      company_bank_accounts: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          created_at: string
+          currency: string
+          id: string
+          instructions: string | null
+          is_active: boolean
+          routing_code: string | null
+          swift_code: string | null
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          created_at?: string
+          currency: string
+          id?: string
+          instructions?: string | null
+          is_active?: boolean
+          routing_code?: string | null
+          swift_code?: string | null
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          instructions?: string | null
+          is_active?: boolean
+          routing_code?: string | null
+          swift_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_bank_accounts_currency_fkey"
+            columns: ["currency"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      customer_bank_accounts: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          country: string | null
+          created_at: string
+          id: string
+          routing_code: string | null
+          swift_code: string | null
+          user_id: string
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          routing_code?: string | null
+          swift_code?: string | null
+          user_id: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          routing_code?: string | null
+          swift_code?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       deposit_addresses: {
         Row: {
           address: string
@@ -516,6 +665,7 @@ export type Database = {
         Row: {
           amount: number
           asset_code: string
+          bank_account_id: string | null
           completed_at: string | null
           completed_by: string | null
           created_at: string
@@ -536,6 +686,7 @@ export type Database = {
         Insert: {
           amount: number
           asset_code: string
+          bank_account_id?: string | null
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
@@ -556,6 +707,7 @@ export type Database = {
         Update: {
           amount?: number
           asset_code?: string
+          bank_account_id?: string | null
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
@@ -580,6 +732,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "assets"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "withdrawals_bank_account_id_fkey"
+            columns: ["bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "customer_bank_accounts"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -641,6 +800,15 @@ export type Database = {
         Args: { _close: boolean; _id: string; _reply: string }
         Returns: undefined
       }
+      request_bank_withdrawal: {
+        Args: {
+          _amount: number
+          _asset: string
+          _bank_account_id: string
+          _idem: string
+        }
+        Returns: string
+      }
       request_withdrawal: {
         Args: {
           _amount: number
@@ -658,6 +826,15 @@ export type Database = {
       retirement_withdraw: {
         Args: { _amount: number; _asset: string; _idem: string }
         Returns: string
+      }
+      review_bank_deposit: {
+        Args: {
+          _approve: boolean
+          _id: string
+          _note: string
+          _verified_amount: number
+        }
+        Returns: undefined
       }
       review_deposit: {
         Args: {
@@ -702,6 +879,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      submit_bank_deposit: {
+        Args: {
+          _amount: number
+          _bank_account_id: string
+          _proof_path: string
+          _reference: string
+        }
+        Returns: string
+      }
       submit_deposit: {
         Args: { _address_id: string; _amount: number; _tx_hash: string }
         Returns: string
@@ -711,6 +897,20 @@ export type Database = {
         Returns: string
       }
       submit_kyc: { Args: never; Returns: undefined }
+      upsert_company_bank_account: {
+        Args: {
+          _active: boolean
+          _bank: string
+          _currency: string
+          _id: string
+          _instructions: string
+          _name: string
+          _number: string
+          _routing: string
+          _swift: string
+        }
+        Returns: string
+      }
       upsert_deposit_address: {
         Args: {
           _active: boolean

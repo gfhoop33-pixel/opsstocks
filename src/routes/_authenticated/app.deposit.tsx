@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/brand";
 import { fmtAmount, fmtDate, short, errMsg } from "@/lib/format";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BankDeposit } from "@/components/bank-transfers";
 
 export const Route = createFileRoute("/_authenticated/app/deposit")({ component: Deposit });
 
@@ -50,7 +52,11 @@ function Deposit() {
 
   return (
     <>
-      <PageTitle title="Deposit crypto" sub="Send funds to our company address, then submit the transaction hash for verification." />
+      <PageTitle title="Deposit" sub="Send crypto or make a bank transfer, then submit the details for verification." />
+      <Tabs defaultValue="crypto">
+      <TabsList className="mb-4"><TabsTrigger value="crypto">Crypto</TabsTrigger><TabsTrigger value="bank">Bank transfer</TabsTrigger></TabsList>
+      <TabsContent value="bank"><BankDeposit userId={user.id} /></TabsContent>
+      <TabsContent value="crypto">
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="1 · Get the receiving address">
           <div className="space-y-4 p-5">
@@ -111,6 +117,8 @@ function Deposit() {
           )}
         </Panel>
       </div>
+      </TabsContent>
+      </Tabs>
     </>
   );
 }

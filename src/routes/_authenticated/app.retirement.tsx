@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { PiggyBank, Lock, Unlock, CalendarClock, Link2, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
+import { PiggyBank, Lock, Unlock, CalendarClock, Link2, ArrowDownToLine, ArrowUpFromLine, FileDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageTitle, Panel, StatCard, Empty } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fmtUsd, fmtAmount, fmtDate, errMsg } from "@/lib/format";
 import { projectBalance, requiredMonthly } from "@/lib/retirement";
+import { buildRetirementStatement, downloadBlob } from "@/lib/statement";
 
 export const Route = createFileRoute("/_authenticated/app/retirement")({
   head: () => ({ meta: [{ title: "Retirement Savings — Ops Stock" }, { name: "robots", content: "noindex" }] }),
@@ -66,7 +67,7 @@ function Retirement() {
               <StatCard label="Unlocks on" value={fmtDate(acct.unlock_date)} icon={<CalendarClock />} />
               <StatCard label="Status" value={locked ? "Locked" : "Unlocked"} icon={locked ? <Lock /> : <Unlock />} />
             </div>
-            <Panel title="Your savings">
+            <Panel title="Your savings" action={<StatementButton r={r} userId={user.id} email={user.email ?? ""} />}>
               {r.byAsset.length === 0 ? <Empty>Nothing saved yet. Use “Add / withdraw” to move money in from your wallet.</Empty> : (
                 <div className="divide-y">
                   {r.byAsset.map(([a, v]) => (
@@ -101,6 +102,22 @@ function Retirement() {
       {!acct && !r.account.isLoading && <div className="mt-6"><Fidelity /></div>}
     </>
   );
+}
+
+function StatementButton({ r, userId, email }: { r: ReturnType<typeof useRetirement>; userId: string; email: string }) {
+  const [busy, setBusy] = useState(false);
+  async function go() {
+    const acct = r.account.data;
+    if (!acct) return;
+    setBusy(true);
+    try {
+      const { data: p } = await supabase.from("profiles").select("full_name, email").eq("id", userId).maybeSingle();
+      const blob = await buildRetirementStatement({ name: p?.full_name ?? "", email: p?.email ?? email, unlockDate: acct.unlock_date, openedAt: acct.created_at, entries: r.entries.data ?? [] });
+      downloadBlob(blob, `ops-stock-retirement-statement-${new Date().toISOString().slice(0, 10)}.pdf`);
+    } catch (e) { toast.error(errMsg(e)); }
+    setBusy(false);
+  }
+  return <Button size="sm" variant="outline" onClick={go} disabled={busy}><FileDown className="mr-2 h-4 w-4" />{busy ? "Preparing…" : "Download statement (PDF)"}</Button>;
 }
 
 function OpenAccount() {
