@@ -24,6 +24,7 @@ export type Database = {
           is_active: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           asset_class: string
           code: string
@@ -49,16 +50,17 @@ export type Database = {
           action: string
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity: string
           entity_id: string | null
           id: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity: string
           entity_id?: string | null
           id?: never
@@ -67,7 +69,7 @@ export type Database = {
           action?: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity?: string
           entity_id?: string | null
           id?: never
@@ -91,6 +93,7 @@ export type Database = {
           user_id: string
           verified_amount: number | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bank_account_id: string
@@ -153,6 +156,7 @@ export type Database = {
           routing_code: string | null
           swift_code: string | null
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           account_number: string
@@ -199,6 +203,7 @@ export type Database = {
           swift_code: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           account_number: string
@@ -233,6 +238,7 @@ export type Database = {
           memo: string | null
           network: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           asset_code: string
@@ -279,6 +285,7 @@ export type Database = {
           user_id: string
           verified_amount: number | null
         }
+        ComputedFields: never
         Insert: {
           address_id: string
           amount: number
@@ -345,6 +352,7 @@ export type Database = {
           status: Database["public"]["Enums"]["request_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           asset_code: string
@@ -394,6 +402,7 @@ export type Database = {
           transaction_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           account: string
           asset_code: string
@@ -441,6 +450,7 @@ export type Database = {
           reference_id: string | null
           reference_type: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -470,6 +480,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -493,19 +504,20 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           updated_by?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -528,6 +540,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           country?: string | null
@@ -572,6 +585,7 @@ export type Database = {
           unlock_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           unlock_date: string
@@ -594,6 +608,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -621,6 +636,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -641,6 +657,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_code: string
           created_at?: string
@@ -683,6 +700,7 @@ export type Database = {
           tx_hash: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           asset_code: string
@@ -751,6 +769,7 @@ export type Database = {
           reserved: number | null
           user_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "ledger_entries_asset_code_fkey"
@@ -896,7 +915,7 @@ export type Database = {
         Args: { _amount: number; _asset: string; _note: string; _side: string }
         Returns: string
       }
-      submit_kyc: { Args: never; Returns: undefined }
+      submit_kyc: { Args: Record<PropertyKey, never>; Returns: undefined }
       upsert_company_bank_account: {
         Args: {
           _active: boolean
