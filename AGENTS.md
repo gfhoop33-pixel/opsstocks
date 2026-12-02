@@ -17,3 +17,5 @@
 - Public site = top-level routes; customer area = `/_authenticated/app/*`; admin = `/_authenticated/admin` (server-enforced by RLS + function checks).
 - Investment execution is never simulated; a request is "completed" only with a real provider reference.
 - Retirement Savings balances live in the `user_retirement` ledger account, moved only via open_retirement_account / retirement_contribute / retirement_withdraw — why: same atomic, idempotent ledger guarantees as other money movement.
+- Bank transfers use separate tables (company_bank_accounts, bank_deposits, customer_bank_accounts) and functions (submit_bank_deposit, review_bank_deposit, request_bank_withdrawal); receipts live in the private `transfer-proofs` bucket under `<user_id>/` — why: credit only after staff confirm money arrived, reusing the same ledger/withdrawal approval flow.
+- Retirement statements are built in the browser from ledger entries (`src/lib/statement.ts`) — why: no stored balances, always matches the ledger.

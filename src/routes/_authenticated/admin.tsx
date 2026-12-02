@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo, StatusBadge } from "@/components/brand";
 import { useRoles, type Role } from "@/lib/session";
 import { fmtAmount, fmtDate, short, errMsg } from "@/lib/format";
+import { CompanyBankAccounts, BankDepositQueue } from "@/components/admin-bank";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Administration — Ops Stock" }, { name: "robots", content: "noindex" }] }),
@@ -60,7 +61,7 @@ function Admin() {
             </TabsList>
           </div>
           <TabsContent value="overview"><Overview /></TabsContent>
-          <TabsContent value="deposits"><Deposits canAct={isFinance} /></TabsContent>
+          <TabsContent value="deposits"><div className="space-y-4"><Deposits canAct={isFinance} /><BankDepositQueue canAct={isFinance} /></div></TabsContent>
           <TabsContent value="withdrawals"><Withdrawals canAct={isFinance} me={user.id} /></TabsContent>
           <TabsContent value="kyc"><Kyc /></TabsContent>
           <TabsContent value="investments"><Investments canAct={isFinance} /></TabsContent>
@@ -162,7 +163,7 @@ function Withdrawals({ canAct, me }: { canAct: boolean; me: string }) {
             <p className="num">{fmtAmount(w.amount)} {w.asset_code} · {w.network}</p>
             <div className="flex gap-2">{w.requires_dual_approval && <span className="rounded bg-warning/15 px-2 py-0.5 text-[11px] text-warning">DUAL · {w.second_approver ? 2 : w.first_approver ? 1 : 0}/2</span>}<StatusBadge status={w.status} /></div>
           </div>
-          <p className="num break-all text-xs text-muted-foreground">Destination: {w.destination_address}</p>
+          <p className="num break-all text-xs text-muted-foreground">{w.bank_account_id ? "Bank payout" : "Destination"}: {w.destination_address}</p>
           <p className="text-xs text-muted-foreground">user {short(w.user_id, 4)} · {fmtDate(w.created_at)}{w.tx_hash && ` · tx ${w.tx_hash}`}</p>
           {canAct && (w.status === "pending" || w.status === "approved") && (
             <div className="flex flex-wrap gap-2 pt-2">
@@ -174,7 +175,7 @@ function Withdrawals({ canAct, me }: { canAct: boolean; me: string }) {
               )}
               {w.status === "approved" && (
                 <>
-                  <Input className="num max-w-sm" placeholder="On-chain tx hash from custody" value={hash[w.id] ?? ""} onChange={(e) => setHash({ ...hash, [w.id]: e.target.value })} />
+                  <Input className="num max-w-sm" placeholder={w.bank_account_id ? "Bank transfer reference" : "On-chain tx hash from custody"} value={hash[w.id] ?? ""} onChange={(e) => setHash({ ...hash, [w.id]: e.target.value })} />
                   <Button size="sm" onClick={() => rpc("review_withdrawal", { _id: w.id, _action: "complete", _note: null, _tx_hash: hash[w.id] ?? "" }, "Withdrawal settled")}>Mark sent</Button>
                 </>
               )}
@@ -360,6 +361,7 @@ function Config({ isSuper, isFinance }: { isSuper: boolean; isFinance: boolean }
           </div>
         ))}
       </Panel>
+      <div className="lg:col-span-2"><CompanyBankAccounts canEdit={isFinance} /></div>
       <div className="lg:col-span-2">
         <Panel title="Company deposit addresses">
           {addrs.data?.map((a) => (
