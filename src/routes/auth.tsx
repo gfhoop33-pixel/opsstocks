@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -17,6 +17,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or open an Ops Stock account." },
       { property: "og:title", content: "Sign in — Ops Stock" },
       { property: "og:description", content: "Access your Ops Stock account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -87,56 +89,68 @@ function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen md:grid-cols-2">
-      <div className="hero-grid hidden flex-col justify-between p-10 md:flex">
-        <Logo onNavy />
-        <div>
-          <h2 className="max-w-md text-4xl font-semibold leading-tight text-navy-foreground">Disciplined investing, from deposit to execution.</h2>
-          <p className="mt-4 max-w-sm text-sm text-navy-muted">Your balances are derived from an immutable double-entry ledger, verified by our finance team.</p>
+    <main className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <section className="relative flex min-h-[250px] flex-col justify-between overflow-hidden bg-navy px-6 py-6 md:min-h-[290px] md:px-10 md:py-8 lg:min-h-screen lg:px-12 lg:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-navy-border" />
+        <div className="relative z-10 flex items-center justify-between">
+          <Logo onNavy />
+          <span className="eyebrow hidden text-navy-muted sm:block">Invest with clarity</span>
         </div>
-        <p className="text-xs text-navy-muted">Investing involves risk.</p>
-      </div>
-      <div className="flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-sm">
-          <div className="md:hidden"><Logo /></div>
-          <h1 className="mt-8 text-2xl font-semibold md:mt-0">
+        <div className="relative z-10 mt-12 max-w-xl motion-enter lg:mt-0">
+          <p className="eyebrow text-accent">A more considered approach</p>
+          <h2 className="mt-4 text-3xl font-semibold leading-tight text-navy-foreground sm:text-4xl lg:text-5xl">Confidence in every step.</h2>
+          <p className="mt-4 max-w-md text-sm leading-6 text-navy-muted md:text-base">Follow your funding, account activity and investments with a clear view of what happens next.</p>
+        </div>
+        <div className="relative z-10 mt-8 hidden items-center gap-5 border-t border-navy-border pt-5 text-xs text-navy-muted sm:flex lg:mt-0">
+          <span>Digital assets</span><span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent" /><span>Equities</span><span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent" /><span>Retirement savings</span>
+        </div>
+        <p className="relative z-10 mt-8 hidden text-xs text-navy-muted lg:block">Investing involves risk, including loss of principal.</p>
+      </section>
+      <section className="flex min-w-0 items-center justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+        <div className="motion-enter mx-auto w-full max-w-md">
+          <Link to="/" className="mb-8 inline-flex text-sm text-muted-foreground transition-colors hover:text-foreground">← Back to Ops Stock</Link>
+          <p className="eyebrow text-accent-ink">Account access</p>
+          <h1 className="mt-3 text-3xl font-semibold">
             {mode === "signup" ? "Open your account" : mode === "forgot" ? "Reset password" : "Welcome back"}
           </h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {mode === "signup" ? "Create your account to begin exploring the platform." : mode === "forgot" ? "Enter the email address linked to your account." : "Sign in to continue to your Ops Stock account."}
+          </p>
           {sent ? (
-            <p className="card-surface mt-6 p-4 text-sm">{sent}</p>
+            <p role="status" className="mt-7 rounded-lg border bg-card p-4 text-sm leading-6">{sent}</p>
           ) : (
-            <form onSubmit={submit} className="mt-6 space-y-4">
+            <form onSubmit={submit} className="mt-7 space-y-5">
               {mode === "signup" && (
-                <div className="space-y-1.5"><Label>Full legal name</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} /></div>
+                <div className="space-y-2"><Label htmlFor="full-name">Full legal name</Label><Input id="full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} autoComplete="name" /></div>
               )}
-              <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>
+              <div className="space-y-2"><Label htmlFor="email">Email address</Label><Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>
               {mode !== "forgot" && (
-                <div className="space-y-1.5"><Label>Password</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} required /></div>
+                <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} required /></div>
               )}
-              <Button type="submit" className="w-full" disabled={busy}>
+              <Button type="submit" className="min-h-12 w-full" disabled={busy}>
                 {busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "forgot" ? "Send reset link" : "Sign in"}
               </Button>
               {mode !== "forgot" && (
                 <>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
-                  <Button type="button" variant="outline" className="w-full" onClick={google}>Continue with Google</Button>
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>or continue with</span><span className="h-px flex-1 bg-border" /></div>
+                  <Button type="button" variant="outline" className="min-h-12 w-full" onClick={google}>Google</Button>
                 </>
               )}
             </form>
           )}
-          <div className="mt-6 space-y-2 text-sm text-muted-foreground">
+          <div className="mt-6 flex flex-col items-start gap-3 text-sm text-muted-foreground">
             {mode === "signin" && (
               <>
-                <button className="block hover:text-foreground" onClick={() => setMode("forgot")}>Forgot password?</button>
-                <button className="block hover:text-foreground" onClick={() => { setMode("signup"); setSent(null); }}>New to Ops Stock? <span className="text-accent-ink">Open an account</span></button>
+                <Button type="button" variant="link" className="h-auto p-0 text-sm text-muted-foreground" onClick={() => setMode("forgot")}>Forgot password?</Button>
+                <p>New to Ops Stock? <Button type="button" variant="link" className="h-auto p-0 text-sm text-accent-ink" onClick={() => { setMode("signup"); setSent(null); }}>Create an account</Button></p>
               </>
             )}
             {mode !== "signin" && (
-              <button className="block hover:text-foreground" onClick={() => { setMode("signin"); setSent(null); }}>Already have an account? <span className="text-accent-ink">Sign in</span></button>
+              <p>Already have an account? <Button type="button" variant="link" className="h-auto p-0 text-sm text-accent-ink" onClick={() => { setMode("signin"); setSent(null); }}>Sign in</Button></p>
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
