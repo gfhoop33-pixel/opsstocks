@@ -29,6 +29,20 @@
       "when": 1796084222374,
       "tag": "0003_bank_transfers_and_retirement_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796433279645,
+      "tag": "0004_secure_customer_balance_adjustments",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796433295212,
+      "tag": "0005_fix_balance_adjustment_idempotency_lookup",
+      "breakpoints": true
     }
   ]
 }

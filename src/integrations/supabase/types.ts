@@ -782,6 +782,17 @@ export type Database = {
       }
     }
     Functions: {
+      adjust_customer_balance: {
+        Args: {
+          _amount: number
+          _asset: string
+          _note: string
+          _operation: string
+          _request_key: string
+          _user: string
+        }
+        Returns: string
+      }
       cancel_withdrawal: { Args: { _id: string }; Returns: undefined }
       has_role: {
         Args: {

@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 # Architecture rules
-- All money movement goes through SECURITY DEFINER Postgres functions (submit_deposit, review_deposit, request_withdrawal, review_withdrawal, cancel_withdrawal) — why: atomic, row-locked, audited, and the browser never writes ledger/deposit/withdrawal rows directly.
+- All money movement goes through SECURITY DEFINER Postgres functions (submit_deposit, review_deposit, request_withdrawal, review_withdrawal, cancel_withdrawal, adjust_customer_balance) — why: atomic, row-locked, audited, and the browser never writes ledger/deposit/withdrawal rows directly.
 - Balances are never stored; they are derived from immutable, balanced `ledger_entries` via the `account_balances` view — why: double-entry integrity.
 - Every ledger posting uses `post_transfer` with a unique idempotency key — why: prevents duplicate credits.
 - Roles live only in `user_roles`, checked via has_role/is_staff/is_finance — why: avoid privilege escalation.
